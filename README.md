@@ -30,6 +30,9 @@ pip install -r requirements.txt
 python3 task_1_9.py
 python3 task_1_14.py
 python3 task_1_15.py   # 运行后在当前目录生成 curve.png 学习曲线
+
+# 4. 运行整合 Demo
+python3 main.py         # 生成 trajectory_demo.txt / result_demo.csv / curve_demo.png
 ```
 
 ## 练习清单
@@ -56,10 +59,15 @@ python3 task_1_15.py   # 运行后在当前目录生成 curve.png 学习曲线
 - `task_1_14.py` 用 DataFrame 整理 episode / reward / steps，筛选、统计并保存 `result.csv`。
 - `task_1_15.py` 绘制奖励随 episode 变化的学习曲线，保存为 `curve.png`。
 
+### 5. 整合 Demo
+
+- `main.py` 完整流程：`Environment` 一维模拟环境 + `Agent` 决策 + 回合循环，逐步记录轨迹、汇总回合数据并绘制回报曲线。当前 Agent 使用写死的阈值规则，尚未从奖励中学习。
+
 ## 数据文件
 
 - `trajectory.txt`：Agent 一次回合的观测—动作轨迹记录。
 - `result.csv`：5 个 episode 的奖励与步数统计。
+- `trajectory_demo.txt` / `result_demo.csv`：`main.py` 一次运行的示例逐步轨迹与回合汇总。
 
 ## 技术栈
 
@@ -67,5 +75,5 @@ Python 3 · NumPy · Pandas · matplotlib · requests · Git
 
 ## 后续计划
 
-- 把 Agent、模拟环境、轨迹记录与学习曲线整合成一个可运行的 Demo；
+- 在 Demo 基础上接入可学习策略（如 Q-learning），对比规则策略的表现；
 - 后续再学习 PyTorch 基础、强化学习算法与仿真环境（MuJoCo 等）。
