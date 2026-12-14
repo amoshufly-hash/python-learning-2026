@@ -1,79 +1,89 @@
-# python-learning-2026
+# 从零开始的强化学习实验：稀疏奖励下的可达性任务
 
-面向具身智能（Embodied AI）方向的 Python 基础练习仓库：从语法基础到 NumPy / Pandas / 数据可视化，为后续阅读强化学习与机器人仿真代码打基础。
+这是我的**第一份可复现的强化学习实验代码**。2026 年 11 月我从 Python 基础语法开始学，12 月完成这个项目：三个环境、三种智能体、跨种子基准与消融，以及一份把“指标会骗人”写进结论的[技术报告](docs/report.md)。
 
-## 项目背景
+目标不是改出高分，而是把一个小问题做完整：**能跑、能复现、能解释为什么。**
 
-本仓库记录系统自学 Python 的打卡练习，目标是能够：
+## 核心结果
 
-- 读懂仿真环境、智能体（Agent）相关的 Python 代码；
-- 使用 NumPy 处理状态向量与矩阵运算；
-- 使用 Pandas 整理实验数据，用 matplotlib 绘制学习曲线；
-- 在 GitHub 上维护可运行的代码作品集。
+400 回合 × 5 个种子，后 50 回合统计（`mean ± std`）：
 
-## 环境要求
+| 环境 | 状态数 | 智能体 | 末期成功率 | 收敛回合 | 末期步数 |
+|---|---|---|---|---|---|
+| Reach1D | 13 | Random | 0.14 ± 0.07 | — | 45.0 |
+| Reach1D | 13 | Rule（上界参考） | 1.00 | 1 | 10.4 |
+| Reach1D | 13 | **Q-learning** | **1.00** | **54.2 ± 10.0** | **11.1** |
+| Grid2D | 25 | Random | 0.33 ± 0.03 | — | 32.0 |
+| Grid2D | 25 | Rule | 1.00 | 1 | 5.3 |
+| Grid2D | 25 | **Q-learning** | **1.00** | **28.4 ± 8.3** | **5.7** |
+| Grid8 | 64 | Random | 0.08 ± 0.06 | — | 38.4 |
+| Grid8 | 64 | Rule | 1.00 | 1 | 9.3 |
+| Grid8 | 64 | **Q-learning** | **1.00** | **54.0 ± 8.7** | **10.0** |
 
-- macOS / Linux，Python 3.14
-- 依赖：requests、numpy、pandas、matplotlib
+![学习曲线](results/fig_learning_curves.svg)
+
+三条我认为比表格更重要的结论：
+
+1. **差距全部来自残余探索，不是策略质量。** 末期步数 11.1 vs 10.4（1D）、5.7 vs 5.3（5×5）、10.0 vs 9.3（8×8），多出的 0.7 步与 ε=0.05 的随机动作频率一致。
+2. **表格法的瓶颈是路径长度与探索命中率，不是状态数。** 状态数从 13 增到 64（近 5 倍），收敛回合 54.2 → 54.0 几乎不动；而 5×5 只需 28.4，因为它只有 4–8 步。
+3. **ε 衰减不一定更快，“变快”可能只是指标的错觉。** 固定 ε=0.1 在 8×8 上收敛快 44%（64.2 vs 108.4 回合），但末期步数更差（10.86 vs 9.73）。以成功率为单指标的评测，会奖励“磨蹭但成功”的策略。
+
+## 仓库结构
+
+```
+src/rlreach/
+  envs.py        三个环境：Reach1D / Grid2D / Grid8，奖励三项分解可开关
+  agents.py      Random / Rule（解析上界）/ TabularQ（ε-greedy + TD(0)）
+  runner.py      训练—评估—指标管线（成功率、前向窗口收敛、末期步数、超时率）
+experiments/
+  benchmark.py   3 环境 × 3 智能体 × 5 种子 × 400 回合
+  ablation.py    奖励塑形 × 探索调度 的 2×2 消融
+analysis/
+  make_figures.py  从 CSV 直接出图（无需重新训练）
+tests/           24 项单元测试：边界、终止、奖励分解、TD 更新、收敛判定
+results/         汇总表 + 两张图（可由脚本一键重建）
+docs/report.md   技术报告：协议、结果、四条发现、局限
+task_1_*.py      2026 年 11 月的入门练习（列表、函数、类、异常、文件），保留为学习轨迹
+main.py          最小演示：训练前后的 ASCII 网格对照
+```
 
 ## 快速开始
 
 ```bash
-# 1. 创建并激活虚拟环境
-python3 -m venv .venv
-source .venv/bin/activate
-
-# 2. 安装依赖
 pip install -r requirements.txt
 
-# 3. 运行任意练习脚本，例如
-python3 task_1_9.py
-python3 task_1_14.py
-python3 task_1_15.py   # 运行后在当前目录生成 curve.png 学习曲线
-
-# 4. 运行整合 Demo
-python3 main.py         # 生成 trajectory_demo.txt / result_demo.csv / curve_demo.png
+python main.py                                               # 几十行看懂训练前后差异
+python -m unittest discover -s tests                          # 24 项测试，秒级
+python experiments/benchmark.py --episodes 400 --seeds 5      # 约 20 秒
+python experiments/ablation.py  --episodes 400 --seeds 5      # 约 40 秒
+python analysis/make_figures.py                               # 重生图
 ```
 
-## 练习清单
+全程确定性：同 seed 同结果，无 GPU、无外部依赖（numpy/pandas/matplotlib）。
 
-### 1. Python 基础
+## 设计取舍（写代码时真正花时间的地方）
 
-- `task_1_6.py` 字典（dict）：机器人关节角、末端位置等状态数据的存取与更新。
-- `task_1_7.py` 函数：根据到目标距离计算奖励（reward），含类型标注与 `__main__` 入口。
-- `task_1_8.py` 类与对象：`Robot` 类，构造函数、实例属性与方法。
-- `task_1_9.py` Agent 类：根据观测 `observation` 选择动作，回合结束 `reset`，并把轨迹写入 `trajectory.txt`。
-- `task_1_10.py` 异常处理：`safe_divide` 捕获除零与类型错误。
+- **奖励写成三项相加**：`跟踪项 + 时间成本 + 成功奖金`，而不是一个黑盒数。销果异常时能回答“是哪一项在驱动策略”；`w_track = 0` 即得稀疏版，消融就是改一个数。
+- **收敛判据用前向窗口**：从第 t 回合起连续 20 回合成功率 ≥ 90%。最初用后向滑窗，导致前 20 回合一律判“未收敛”，Rule 永远被截断在 20。
+- **指标用末期而不是全程**：早期“忻幸成功”会把平匀步数虚高到 17.2（真实值 11.1）。同理，除成功率外同时报路径长度，因为成功率会奖励磨蹭（见结论 3）。
+- **平局随机打破**：否则贪心总偏向动作 0，Q 表会停在一个“看起来有策略”的平坦值上。
+- **只用 stdlib unittest**：不引入 pytest，克隆下来就能跑。
 
-### 2. 网络请求
+## 路线图
 
-- `task_1_11.py` 使用 `requests` 调用公开 GET 接口，解析 JSON 响应。
+- [x] 表格法 Q-learning + 跨种子基准 + 消融
+- [x] 可分解奖励、上界参考策略、失败模式分析
+- [ ] 把环境接口换成 Gymnasium 风格（`reset/step/render` 已对齐，待抽 adapter）
+- [ ] 加入连续状态版本（Tile-coding 或小网络 DQN），对比表格法的样本效率
+- [ ] 用 MuJoCo 搭一个最小 Reach 场景，把策略从离散动作迁到关节力矩
 
-### 3. 数值计算（NumPy）
+## 关于我
 
-- `task_1_12.py` 一维向量与二维矩阵：shape、索引、切片、广播。
-- `task_1_13.py` 逐元素乘法 `*` 与矩阵乘法 `@`、转置、统计量。
+胡兆年，物理本硕（凝聚态物理 / 学科教学·物理），现为高中物理与数学教师，正申请 2027 年入学的人工智能与具身智能方向博士。这个仓库是我把“从零学编程”变成“能做可复现实验”的第一块砖。
 
-### 4. 数据处理与可视化（Pandas / matplotlib）
+- GitHub：[@amoshufly-hash](https://github.com/amoshufly-hash)
+- 邮箱：846392543@qq.com
 
-- `task_1_14.py` 用 DataFrame 整理 episode / reward / steps，筛选、统计并保存 `result.csv`。
-- `task_1_15.py` 绘制奖励随 episode 变化的学习曲线，保存为 `curve.png`。
+## License
 
-### 5. 整合 Demo
-
-- `main.py` 完整流程：`Environment` 一维模拟环境 + `Agent` 决策 + 回合循环，逐步记录轨迹、汇总回合数据并绘制回报曲线。当前 Agent 使用写死的阈值规则，尚未从奖励中学习。
-
-## 数据文件
-
-- `trajectory.txt`：Agent 一次回合的观测—动作轨迹记录。
-- `result.csv`：5 个 episode 的奖励与步数统计。
-- `trajectory_demo.txt` / `result_demo.csv`：`main.py` 一次运行的示例逐步轨迹与回合汇总。
-
-## 技术栈
-
-Python 3 · NumPy · Pandas · matplotlib · requests · Git
-
-## 后续计划
-
-- 在 Demo 基础上接入可学习策略（如 Q-learning），对比规则策略的表现；
-- 后续再学习 PyTorch 基础、强化学习算法与仿真环境（MuJoCo 等）。
+MIT，见 [LICENSE](LICENSE)。
