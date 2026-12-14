@@ -1,3 +1,17 @@
+"""可达性任务环境：一维直线（Reach1D）与二维栅格（Grid2D）。
+
+接口与 Gym 保持同构但更小：reset() -> obs，step(a) -> (obs, reward, done, info)。
+奖励按三项分解，info 中同时给出分解值，便于做“奖励结构诊断”。
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Dict, Tuple
+
+import numpy as np
+
+
 @dataclass
 class RewardConfig:
     """奖励三项的可调参数。"""
