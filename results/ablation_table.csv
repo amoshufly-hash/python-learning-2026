@@ -1,0 +1,13 @@
+env,condition,success_tail_mean,success_tail_std,conv_mean,conv_rate,steps_mean,ret_tail_mean
+grid2d,none+const,1.0,0.0,1.6,1.0,5.952,0.94
+grid2d,none+decay,1.0,0.0,34.0,1.0,5.652,0.943
+grid2d,progress+const,1.0,0.0,1.0,1.0,5.984,1.463
+grid2d,progress+decay,1.0,0.0,32.8,1.0,5.552,1.468
+grid8,none+const,1.0,0.0,64.2,1.0,10.86,0.891
+grid8,none+decay,1.0,0.0,108.4,1.0,9.732,0.903
+grid8,progress+const,1.0,0.0,1.0,1.0,10.508,1.811
+grid8,progress+decay,1.0,0.0,57.8,1.0,9.756,1.818
+reach1d,none+const,1.0,0.0,3.8,1.0,11.564,0.884
+reach1d,none+decay,1.0,0.0,57.4,1.0,11.076,0.889
+reach1d,progress+const,1.0,0.0,1.0,1.0,11.468,1.932
+reach1d,progress+decay,1.0,0.0,59.4,1.0,11.056,1.936

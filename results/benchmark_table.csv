@@ -1,0 +1,10 @@
+env,agent,success_tail_mean,success_tail_std,conv_mean,conv_std,steps_mean,steps_std,ret_tail_mean
+grid2d,qlearning,1.0,0.0,28.4,8.264,5.72,0.481,1.485
+grid2d,random,0.332,0.027,-1.0,0.0,32.002,4.753,0.061
+grid2d,rule,1.0,0.0,1.0,0.0,5.312,0.072,1.478
+grid8,qlearning,1.0,0.0,54.0,8.746,9.956,0.645,1.85
+grid8,random,0.084,0.059,-1.0,0.0,38.372,11.379,-0.329
+grid8,rule,1.0,0.0,1.0,0.0,9.296,0.125,1.837
+reach1d,qlearning,1.0,0.0,54.2,10.035,11.144,0.292,1.946
+reach1d,random,0.144,0.071,-1.0,0.0,44.95,3.439,-0.048
+reach1d,rule,1.0,0.0,1.0,0.0,10.42,0.049,1.938
