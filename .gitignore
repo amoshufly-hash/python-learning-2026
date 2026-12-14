@@ -1,16 +1,8 @@
-# Mac系统文件
-.DS_Store
-.AppleDouble
-
-# Python 缓存
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
-
-# 虚拟环境
-venv/
+*.py[cod]
+.DS_Store
+.ipynb_checkpoints/
 .venv/
-
-# iCloud相关
-.icloud
+venv/
+*.egg-info/
+results/*_runs.csv
